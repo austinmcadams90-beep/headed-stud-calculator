@@ -19,7 +19,7 @@
     const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
     const size = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
       gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); fit(); ask(); };
-    const fit = () => { const t = Math.tan(cam.fov * Math.PI / 360); dist = fitR / Math.sin(Math.atan(t * Math.min(1, cam.aspect))) * 0.92; };
+    const fit = () => { const t = Math.tan(cam.fov * Math.PI / 360); dist = fitR / Math.sin(Math.atan(t * Math.min(1, cam.aspect))) * 1.08; };
     const watch = new ResizeObserver(size); watch.observe(box);
 
     // pointer: one finger or mouse rotates, wheel or pinch zooms
@@ -68,9 +68,9 @@
       const { X, Y, hef } = r, isN = r.N.id, isV = r.V.id;
       const pad = Math.max(1.5 * hef + 2, 5), e = [i.de1, i.de2, i.de3, i.de4], ext = e.map(v => isFinite(v) ? v : Math.min(pad, 60));
       const x0 = -X / 2 - ext[0], x1 = X / 2 + ext[1], z1 = Y / 2 + ext[2], z0 = -Y / 2 - ext[3];
-      const W = x1 - x0, L = z1 - z0, H = Math.min(i.h, Math.max(3 * hef, 1.6 * Math.max(W, L))), cut = H < i.h;
+      const W = x1 - x0, L = z1 - z0, H = Math.min(i.h, Math.max(1.6 * hef, .6 * Math.max(W, L))), cut = H < i.h;
       const big = Math.hypot(W, L, H), s = big * .036;
-      fitR = big / 2; target.set((x0 + x1) / 2, -H / 2 + big * .05, (z0 + z1) / 2); fit();
+      fitR = big / 2; target.set((x0 + x1) / 2, -H / 2 + big * .01, (z0 + z1) / 2); fit();
 
       const C = [[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], B = C.map(p => [p[0], -H, p[2]]);
       const block = mesh(new THREE.BoxGeometry(W, H, L), mat(0xb9b2a3, .3, { side: THREE.FrontSide }), (x0 + x1) / 2, -H / 2, (z0 + z1) / 2); block.renderOrder = 3;
@@ -112,12 +112,12 @@
       // Loads at their eccentric positions
       const al = big * .2, rad = big * .0075, y0 = i.flush ? .05 : tp;
       if (opt.loads) { arrow([i.ex, y0, i.ey], [0, 1, 0], al, blue, rad); label(i.Nu ? `Nu ${+i.Nu.toFixed(2)} kip` : 'Tension', i.ex, y0 + al + s, i.ey, '#1257d6', s);
-        const zz = Y / 2 + p[2]; arrow([i.ev, y0 + rad * 2.6, zz], [0, 0, 1], al, red, rad); label(i.Vu ? `Vu ${+i.Vu.toFixed(2)} kip` : 'Shear', i.ev, y0 + s * 1.5, zz + al, '#d8361b', s); }
+        const zz = Y / 2 + p[2]; arrow([i.ev, y0 + rad * 2.6, zz], [0, 0, 1], al, red, rad); label(i.Vu ? `Vu ${+i.Vu.toFixed(2)} kip` : 'Shear', i.ev, y0 + s * 1.7, zz + al * 1.1, '#d8361b', s); }
       if (opt.dims) { const g = '#3b372e', n = v => String(+(+v).toFixed(3)), y = .06, col = opt.dark ? 0xffcf1a : 0x3b372e, nr = Math.min;
         const dim = (a, b, t, c) => { line([a, b], col).material.depthTest = false; label(t, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, c || g, s * .86); };
         const f = (v, t) => t + (isFinite(v) ? ' ' + n(v) + '"' : ' no edge');
         dim([x0, y, -Y / 2], [-X / 2, y, -Y / 2], f(i.de1, 'de1')); dim([X / 2, y, -Y / 2], [x1, y, -Y / 2], f(i.de2, 'de2'));
-        dim([-X / 2, y, Y / 2], [-X / 2, y, z1], f(i.de3, 'de3')); dim([X / 2, y, z0], [X / 2, y, -Y / 2], f(i.de4, 'de4'));
+        dim([X / 2, y, Y / 2], [X / 2, y, z1], f(i.de3, 'de3')); dim([-X / 2, y, z0], [-X / 2, y, -Y / 2], f(i.de4, 'de4'));
         dim([x1, 0, z1], [x1, -H, z1], 'h ' + n(i.h) + '"' + (cut ? ' (cut)' : '')); dim([-X / 2, 0, Y / 2], [-X / 2, -hef, Y / 2], 'hef ' + hef.toFixed(2) + '"'); }
       ask();
     }
