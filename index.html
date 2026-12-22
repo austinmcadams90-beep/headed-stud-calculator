@@ -42,7 +42,7 @@ form{grid-column:1;grid-row:1;padding-block:4px 32px}
 <main class="wrap">
 <section class="live" aria-label="Live model and result">
 <div class="view" id="view"><div class="tools"><div id="views"><button type="button" data-v="iso">3D</button><button type="button" data-v="top">Top</button><button type="button" data-v="front">Front</button><button type="button" data-v="side">Side</button></div>
-<div id="layers"><button type="button" data-l="cone" aria-pressed="true">Tension cone</button><button type="button" data-l="wedge" aria-pressed="true">Shear cone</button><button type="button" data-l="dims" aria-pressed="true">Dims</button></div></div></div>
+<div id="layers"><button type="button" data-l="cone" aria-pressed="true">Tension cone</button><button type="button" data-l="wedge" aria-pressed="true">Shear cone</button><button type="button" data-l="dims" aria-pressed="true">Dimensions</button></div></div></div>
 <div class="sum" id="sum" aria-live="polite"></div></section>
 <style>
 fieldset{border:0;border-top:2px solid var(--ink);margin:18px 0 0;padding:0}
@@ -62,14 +62,14 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#1257d6;flex:none;margi
 <div class="f"><label for="L">Length before weld (in.)</label><input type="number" id="L" value="6" step="any" min="0"></div>
 <div class="f"><label for="nx">Studs across (x)</label><input type="number" id="nx" value="2" min="1" max="12" step="1"></div>
 <div class="f"><label for="ny">Studs along shear (y)</label><input type="number" id="ny" value="2" min="1" max="12" step="1"></div>
-<div class="f"><label for="sx">Spacing x (in.)</label><input type="number" id="sx" value="4" step="any" min="0"></div>
-<div class="f"><label for="sy">Spacing y (in.)</label><input type="number" id="sy" value="4" step="any" min="0"></div>
+<div class="f"><label for="sx">Spacing x, sx (in.)</label><input type="number" id="sx" value="4" step="any" min="0"></div>
+<div class="f"><label for="sy">Spacing y, sy (in.)</label><input type="number" id="sy" value="4" step="any" min="0"></div>
 <div class="f"><label for="tp">Plate thickness (in.)</label><input type="number" id="tp" value="0.5" step="any" min="0"></div>
 <label class="c" for="flush"><input type="checkbox" id="flush" checked>Plate flush with concrete</label></div></fieldset>
 <fieldset><legend>Edge distances</legend><p class="hint">Measured to the nearest stud line. Shear acts toward the front edge.</p><div class="g" id="edges"></div></fieldset>
 <fieldset><legend>Concrete</legend><div class="g">
 <div class="f"><label for="fc">f&prime;c (psi)</label><input type="number" id="fc" value="5000" step="any" min="0"></div>
-<div class="f"><label for="h">Member thickness (in.)</label><input type="number" id="h" value="8" step="any" min="0"></div>
+<div class="f"><label for="h">Thickness, h (in.)</label><input type="number" id="h" value="8" step="any" min="0"></div>
 <div class="f w"><label for="lambda">Concrete weight</label><select id="lambda"><option value="1">Normalweight, λ = 1.0</option><option value="0.85">Sand-lightweight, λ = 0.85</option><option value="0.75">All-lightweight, λ = 0.75</option></select></div>
 <label class="c w" for="cracked"><input type="checkbox" id="cracked">Cracked at service load</label>
 <div class="f w" id="barbox" hidden><label for="edgeBar">Bars between studs and edge</label><select id="edgeBar"><option value="none">None, or smaller than No. 4</option><option value="no4">No. 4 or larger</option><option value="no4st">No. 4 or larger, with stirrups under 4 in. apart</option></select></div>
