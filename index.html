@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Headed stud group calculator</title>
+<meta name="claude:search" content="Engineering calculator for the tension and shear capacity of headed stud groups cast in concrete, following the PCI Design Handbook headed stud method. The user enters studs, spacing, edge distances and loads, sees a live 3D model with breakout surfaces, and checks shear-tension interaction. Also called an embed plate or headed anchor calculator. Yellow header with blue tension and red shear.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181b);--ink:light-dark(#191814,#f1eee6);--soft:light-dark(#5b574d,#b5b0a4);--line:light-dark(#d5d0c4,#3b3c40);--fill:light-dark(#f2efe8,#222327);--view:light-dark(#e9e4d8,#26272b);--y:#ffcf1a;--t:light-dark(#1257d6,#7eabff);--v:light-dark(#c42e15,#ff8a70);--ok:light-dark(#0b6b3a,#63d597)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h2{font-size:26px}h3{font-size:19px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--t);outline-offset:2px}
+.wrap{max-width:1360px;margin:auto;padding-inline:16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--y);color:#191814}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding-block:14px}
+header h1{font-size:32px}header p{margin:2px 0 0;font-size:15px}
+.preset{display:flex;gap:8px;align-items:center;font-weight:600}
+.preset select{color:#191814;background:#fff;border:2px solid #191814;border-radius:6px;min-height:44px;padding:0 10px}
+main{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:0 28px}
+.live{grid-column:2;grid-row:1;position:sticky;top:0;align-self:start;padding-top:16px}
+form{grid-column:1;grid-row:1;padding-block:4px 32px}
+.view{position:relative;height:min(56vh,560px);background:var(--view);border-radius:8px;overflow:hidden}
+.view canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.tools{position:absolute;inset:auto 8px 8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;pointer-events:none}
+.tools div{display:flex;gap:4px;pointer-events:auto}
+.tools button{min-height:40px;padding:0 12px;border:0;border-radius:6px;background:var(--bg);font-size:14px;font-weight:600;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-block:14px}
+.sum p{margin:0;font-size:15px;line-height:1.3}.sum .big{font-size:clamp(24px,3.6vw,38px)}
+.sum>:nth-child(1) .big{color:var(--t)}.sum>:nth-child(2) .big{color:var(--v)}
+.pass{color:var(--ok)}.fail{color:var(--v)}
+@media(max-width:860px){main{display:block}.live{z-index:5;background:var(--bg);margin-inline:-16px;padding:0;border-bottom:1px solid var(--line)}
+.view{height:34vh;min-height:220px;border-radius:0}.sum{gap:10px;padding:8px 16px}.sum p{font-size:13px}.sum .big{font-size:22px}.tools button{padding:0 9px;font-size:13px;min-height:36px}header h1{font-size:27px}}
+</style>
+<header><div class="wrap"><div><h1>Headed stud group calculator</h1><p>PCI Design Handbook headed stud method, in. and kip</p></div>
+<label class="preset" for="preset">Load an example<select id="preset"><option value="">Choose</option><option value="wall">Wall panel, front edge</option><option value="corner">Slab corner</option><option value="column">Column face, two edges</option><option value="field">Middle of a panel</option><option value="short">Short studs, pryout</option></select></label></div></header>
+<main class="wrap">
+<section class="live" aria-label="Live model and result">
+<div class="view" id="view"><div class="tools"><div id="views"><button type="button" data-v="iso">3D</button><button type="button" data-v="top">Top</button><button type="button" data-v="front">Front</button><button type="button" data-v="side">Side</button></div>
+<div id="layers"><button type="button" data-l="cone" aria-pressed="true">Tension cone</button><button type="button" data-l="wedge" aria-pressed="true">Shear cone</button><button type="button" data-l="dims" aria-pressed="true">Dims</button></div></div></div>
+<div class="sum" id="sum" aria-live="polite"></div></section>
+<style>
+fieldset{border:0;border-top:2px solid var(--ink);margin:18px 0 0;padding:0}
+legend{font:700 19px "Barlow Semi Condensed",Arial,sans-serif;padding:0 10px 0 0}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding-top:6px;align-items:end}
+.g label,.f>label:first-child{font-size:14px;font-weight:500;display:block;line-height:1.25;margin-bottom:3px}
+input[type=number],form select{width:100%;min-height:44px;font-size:16px;padding:0 10px;background:var(--fill);border:1px solid var(--line);border-radius:6px}
+input[type=number]:disabled{opacity:.45}
+input[type=checkbox]{width:20px;height:20px;accent-color:#1257d6;flex:none;margin:0}
+.c{display:flex!important;gap:9px;align-items:center;min-height:36px;margin:0!important;cursor:pointer}
+.w{grid-column:1/-1}form details{margin-top:18px;border-top:2px solid var(--ink)}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:700 19px "Barlow Semi Condensed",Arial,sans-serif}summary::after{content:"+";margin-left:auto;font-size:24px}details[open]>summary::after{content:"\2212"}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+</style>
+<form id="form" autocomplete="off">
+<fieldset><legend>Studs</legend><div class="g">
+<div class="f"><label for="d">Diameter</label><select id="d"><option value="0.25">1/4 in.</option><option value="0.375">3/8 in.</option><option value="0.5" selected>1/2 in.</option><option value="0.625">5/8 in.</option><option value="0.75">3/4 in.</option><option value="0.875">7/8 in.</option></select></div>
+<div class="f"><label for="L">Length before weld (in.)</label><input type="number" id="L" value="6" step="any" min="0"></div>
+<div class="f"><label for="nx">Studs across (x)</label><input type="number" id="nx" value="2" min="1" max="12" step="1"></div>
+<div class="f"><label for="ny">Studs along shear (y)</label><input type="number" id="ny" value="2" min="1" max="12" step="1"></div>
+<div class="f"><label for="sx">Spacing x (in.)</label><input type="number" id="sx" value="4" step="any" min="0"></div>
+<div class="f"><label for="sy">Spacing y (in.)</label><input type="number" id="sy" value="4" step="any" min="0"></div>
+<div class="f"><label for="tp">Plate thickness (in.)</label><input type="number" id="tp" value="0.5" step="any" min="0"></div>
+<label class="c" for="flush"><input type="checkbox" id="flush" checked>Plate flush with concrete</label></div></fieldset>
+<fieldset><legend>Edge distances</legend><p class="hint">Measured to the nearest stud line. Shear acts toward the front edge.</p><div class="g" id="edges"></div></fieldset>
+<fieldset><legend>Concrete</legend><div class="g">
+<div class="f"><label for="fc">f&prime;c (psi)</label><input type="number" id="fc" value="5000" step="any" min="0"></div>
+<div class="f"><label for="h">Member thickness (in.)</label><input type="number" id="h" value="8" step="any" min="0"></div>
+<div class="f w"><label for="lambda">Concrete weight</label><select id="lambda"><option value="1">Normalweight, λ = 1.0</option><option value="0.85">Sand-lightweight, λ = 0.85</option><option value="0.75">All-lightweight, λ = 0.75</option></select></div>
+<label class="c w" for="cracked"><input type="checkbox" id="cracked">Cracked at service load</label>
+<div class="f w" id="barbox" hidden><label for="edgeBar">Bars between studs and edge</label><select id="edgeBar"><option value="none">None, or smaller than No. 4</option><option value="no4">No. 4 or larger</option><option value="no4st">No. 4 or larger, with stirrups under 4 in. apart</option></select></div>
+<label class="c w" for="supp"><input type="checkbox" id="supp">Supplementary reinforcement present</label></div></fieldset>
+<fieldset><legend>Loads</legend><div class="g">
+<label class="c w" for="inter"><input type="checkbox" id="inter" checked>Check shear-tension interaction</label>
+<div class="f"><label for="Nu">Factored tension Nu (kip)</label><input type="number" id="Nu" value="6" step="any" min="0"></div>
+<div class="f"><label for="Vu">Factored shear Vu (kip)</label><input type="number" id="Vu" value="8" step="any" min="0"></div>
+<div class="f w" id="curvebox"><label for="curve">Interaction equation</label><select id="curve"><option value="p53">5/3 power curve</option><option value="tri">Trilinear, sum up to 1.2</option><option value="both">Require both</option></select></div>
+<div class="f"><label for="ex">Tension offset in x (in.)</label><input type="number" id="ex" value="0" step="any"></div>
+<div class="f"><label for="ey">Tension offset in y (in.)</label><input type="number" id="ey" value="0" step="any"></div>
+<div class="f"><label for="ev">Shear offset in x (in.)</label><input type="number" id="ev" value="0" step="any"></div></div></fieldset>
+<details id="adv"><summary>Stud properties and φ factors</summary><div class="g">
+<div class="f"><label for="D">Head diameter (in.)</label><input type="number" id="D" value="1" step="any"></div>
+<div class="f"><label for="th">Head thickness (in.)</label><input type="number" id="th" value="0.3125" step="any"></div>
+<div class="f"><label for="burn">Weld burnoff (in.)</label><input type="number" id="burn" value="0.125" step="any"></div>
+<div class="f"><label for="fut">Stud fut (ksi)</label><input type="number" id="fut" value="65" step="any"></div>
+<div class="f"><label for="phiNs">φ steel, tension</label><input type="number" id="phiNs" value="0.75" step="0.01"></div>
+<div class="f"><label for="phiVs">φ steel, shear</label><input type="number" id="phiVs" value="0.65" step="0.01"></div>
+<div class="f"><label for="phiC">φ breakout, blowout</label><input type="number" id="phiC" value="0.7" step="0.01"></div>
+<div class="f"><label for="phiP">φ pullout, pryout</label><input type="number" id="phiP" value="0.7" step="0.01"></div>
+<label class="c w" for="seismic"><input type="checkbox" id="seismic">0.75 seismic factor on concrete tension modes</label></div>
+<p class="hint">Changing the diameter resets the stud properties. Compare them with Table 6.5.2 in your copy of the handbook.</p></details>
+</form></main>
+<style>
+#warn{margin-block:8px 0}#warn p{background:var(--y);color:#191814;margin:0 0 6px;padding:9px 14px;border-radius:6px;font-weight:500}
+.res{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px;padding-block:28px}
+.res.solo{grid-template-columns:minmax(0,1fr)}
+.st{padding:12px 0;border-top:1px solid var(--line)}
+.st .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline}
+.st b{font-size:17px;font-weight:600}.st .n{font:700 21px "Barlow Semi Condensed",Arial,sans-serif;white-space:nowrap}
+.bar{height:8px;background:var(--fill);border-radius:4px;margin:5px 0 7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c)}
+.gov{background:var(--c);color:var(--bg);border-radius:4px;padding:1px 8px;font-size:14px;font-weight:600;margin-left:8px;white-space:nowrap}
+.st p{margin:2px 0;font-size:15px;overflow-wrap:anywhere}.st .m{color:var(--soft);font-size:14px}
+.mode{margin-bottom:26px}.mode h3{margin-bottom:8px;color:var(--c)}
+#chart{width:100%;height:340px;display:block;margin-top:10px}
+.chk{margin:0 0 8px}
+footer{background:var(--fill);padding-block:28px 40px}footer .cols{columns:2;column-gap:40px;font-size:15px}footer p{margin:0 0 10px;break-inside:avoid}footer h2{margin-bottom:12px}
+#copy{min-height:44px;padding:0 18px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+@media(max-width:860px){.res{grid-template-columns:minmax(0,1fr)}footer .cols{columns:1}}
+</style>
+<div class="wrap"><div id="warn" role="status"></div>
+<div class="res" id="res"><section><div class="head"><h2>Limit states</h2><button type="button" id="copy">Copy calculation</button></div><div id="states"></div></section>
+<section id="ibox"><h2>Interaction</h2><p id="itext"></p><svg id="chart" role="img" aria-label="Interaction diagram"></svg></section></div></div>
+<footer><div class="wrap"><h2>Basis and limits</h2><div class="cols">
+<p><b>Where the equations come from.</b> In the 9th edition (MNL-120-25), headed studs are in Chapter 6, Design of Connections, Section 6.5. Chapter 5 covers component design. The equations here come from the published PCI method in the 6th and 7th editions and PCI Journal papers. They were tested against worked values from those sources, not against the 9th edition text.</p>
+<p><b>Check before use.</b> Compare the equations, φ factors and stud dimensions with your copy of the 9th edition. A licensed engineer must review any result used for design.</p>
+<p><b>9th edition items included.</b> Weld burnoff is 1/8 in. up to 1/2 in. studs and 3/16 in. for larger studs. The 9th edition also slightly revised some head thicknesses. Those new values are not included, so enter them under stud properties.</p>
+<p><b>Shear direction.</b> Shear acts toward the front edge, de3. For shear along an edge, enter that edge as de1 or de2. The back edge does not reduce shear capacity in this method.</p>
+<p><b>Side edge and corner.</b> Side edge applies when SED/BED is 0.2 or less. Corner applies above 0.2 and up to 3.0. The front edge is always checked too, and the lowest value governs.</p>
+<p><b>Pryout.</b> Checked when hef/do is 4.5 or less, or 7.4 or less for lightweight concrete. φ stays at 0.70 with supplementary reinforcement, which follows ACI 318.</p>
+<p><b>Added beyond PCI.</b> Eccentric loads are shared to the studs elastically for the steel and pullout checks. Embedment is limited when three or more edges are close, per ACI 318.</p>
+<p><b>Not checked.</b> Plate bending, welds, compression, prying, anchor reinforcement, splitting, and ductility rules for seismic design. The breakout shapes in the 3D view are for illustration.</p>
+</div></div></footer>
+<script src="vendor/three.min.js"></script><script src="js/engine.js"></script><script src="js/viewer.js"></script><script src="js/app.js"></script>
+</body></html>
